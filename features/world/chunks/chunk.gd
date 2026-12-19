@@ -61,6 +61,7 @@ func set_cell(id: int, coords: Vector2i, layer: GlobalRef.tilemap_layers_enum) -
 	dirty = true
 	set_process(true)
 
+
 func erase_cell(coords: Vector2i, layer: GlobalRef.tilemap_layers_enum) -> void:
 	_new_cells.append(NewCell.new(-1, coords, layer))
 	dirty = true
@@ -79,6 +80,7 @@ func initialize_cells(layers: Array) -> void:
 	renderer.rebuild_from_cells()
 	dirty = false
 	cells_updated.emit()
+
 
 #endregion
 
@@ -191,10 +193,11 @@ func _refresh_pathfinding_solid(coords: Vector2i) -> void:
 			break
 
 	var self_position := GridUtils.world_coord_to_chunk_coord(position)
-	var pathfinder: GlobalPathfinder = get_node(GlobalRef.get_handler(GlobalRef.handlers_enum.pathfinder))
+	var pathfinder: GlobalPathfinder = get_node(
+		GlobalRef.get_handler(GlobalRef.handlers_enum.pathfinder)
+	)
 	pathfinder.mark_tile_solid(
 		Vector4i(self_position.x, self_position.y, coords.x, coords.y), solid
 	)
-
 
 #endregion

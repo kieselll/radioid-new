@@ -23,13 +23,12 @@ var owner: BaseEntity
 
 ## Action-machine identifier for this action implementation.
 ## Resumable phases of the build action.
-enum steps {
-	move, build
-}
+enum steps { move, build }
 
 #endregion
 
 #region init
+
 
 ## Caches the owning action machine and state machine.
 func setup(action_machine: ActionMachine) -> void:
@@ -39,9 +38,11 @@ func setup(action_machine: ActionMachine) -> void:
 	action_type = ActionMachine.action_types.build
 	current_step = steps.move
 
+
 #endregion
 
 #region lifecycle
+
 
 ## Starts the build action from the currently stored [code]current_step[/code].
 func start(args: Dictionary = {}) -> void:
@@ -54,10 +55,12 @@ func start(args: Dictionary = {}) -> void:
 	current_step = steps.move
 	done.emit()
 
+
 ## Starts the build action from an explicit [code]steps[/code] value.
 func start_from_step(args: Dictionary = {"partial": true}, step: int = steps.move) -> void:
 	current_step = step
 	start(args)
+
 
 ## Validates required states and refreshes component references.
 func initialize() -> void:
@@ -77,7 +80,9 @@ func initialize() -> void:
 	_build_state = _state_machine.get_state(StateMachine.state_types.build_state)
 	_pathfinder = owner.get_node(GlobalRef.get_handler(GlobalRef.handlers_enum.pathfinder))
 
+
 #region Step functions
+
 
 ## Moves the pawn to the nearest adjacent tile around the build target.
 func move_step(args: Dictionary) -> void:
@@ -94,17 +99,22 @@ func move_step(args: Dictionary) -> void:
 		_movement_component.get_local_position(), walkable_neighbors
 	)
 	if _movement_component.get_local_position() != nearest_coord:
-		_state_machine.change_state(StateMachine.state_types.move_state, args.merged({"target": nearest_coord}, true))
+		_state_machine.change_state(
+			StateMachine.state_types.move_state, args.merged({"target": nearest_coord}, true)
+		)
 		print("moving to ", nearest_coord)
 		await _move_state.done
 	current_step = steps.build
+
 
 ## Runs the build state once the pawn is in position.
 func build_step(args: Dictionary) -> void:
 	_state_machine.change_state(StateMachine.state_types.build_state, args)
 	await _build_state.done
 
+
 #endregion
+
 
 ## Stops whichever build-related state is currently active.
 func stop() -> void:

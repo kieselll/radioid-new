@@ -10,8 +10,10 @@ const SECOND_HAND_RADIANS_PER_SECOND := TAU / TIME_UNITS_PER_HOUR
 @onready var second_hand: ColorRect = $Sprite2D/ColorRect2
 @onready var clock_label: Label = $Label
 
+
 func _ready() -> void:
 	process_handler = get_node(GlobalRef.get_handler(GlobalRef.handlers_enum.process_handler))
+
 
 func _process(delta: float) -> void:
 	_update_clock_hands(delta)

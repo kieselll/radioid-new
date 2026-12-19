@@ -14,9 +14,7 @@ var _astar: GlobalPathfinder
 
 const TEMP_BASE_PRIORITY = 5  #CRITICAL
 
-const NON_SKILLED_ACTIONS = [
-	ActionMachine.action_types.wander
-]
+const NON_SKILLED_ACTIONS = [ActionMachine.action_types.wander]
 #endregion
 
 #region public vars
@@ -37,7 +35,9 @@ class QueuedAction:
 	var priority: float
 	var args: Dictionary
 
-	func _init(_action_type: ActionMachine.action_types, _priority: float, _args: Dictionary = {}) -> void:
+	func _init(
+		_action_type: ActionMachine.action_types, _priority: float, _args: Dictionary = {}
+	) -> void:
 		action_type = _action_type
 		priority = _priority
 		args = _args
@@ -46,11 +46,7 @@ class QueuedAction:
 		var new_args: Dictionary = args.duplicate()
 		if new_args.has("target"):
 			new_args["target"] = var_to_str(new_args["target"])
-		return {
-			"action_type": action_type,
-			"priority": priority,
-			"args": new_args
-		}
+		return {"action_type": action_type, "priority": priority, "args": new_args}
 
 	static func deserialize(data: Dictionary) -> QueuedAction:
 		var _args: Dictionary = data["args"]
@@ -62,10 +58,10 @@ class QueuedAction:
 			new_args["target"] = str_to_var(target_string)
 		return QueuedAction.new(_action_type, _priority, new_args)
 
+
 #endregion
 
 #region private vars
-
 
 var _action_queue: Array[QueuedAction] = [QueuedAction.new(ActionMachine.action_types.wander, 0)]
 # ^^^ Should always stay here as priority 0, is default value
@@ -80,15 +76,17 @@ var _parent: BaseEntity
 #region lifecycle
 
 @warning_ignore("unused_parameter")
-func tick(delta : float) -> void:
+func tick(delta: float) -> void:
 	pass
+
 
 #endregion
 
 #region init
 
+
 ## Caches component references, copies behavior weights, and starts the default action.
-func setup(parent : BaseEntity, generate_actions: bool) -> void:
+func setup(parent: BaseEntity, generate_actions: bool) -> void:
 	_parent = parent
 	_action_machine = _parent.action_machine
 	_ability_manager = _parent.ability_manager
@@ -108,9 +106,11 @@ func setup(parent : BaseEntity, generate_actions: bool) -> void:
 	_action_queue = [QueuedAction.new(default_action, 0)]
 	if not _action_machine.action_done.is_connected(_on_action_machine_action_done):
 		_action_machine.action_done.connect(_on_action_machine_action_done)
-	if not generate_actions: return
+	if not generate_actions:
+		return
 	_current_action = _action_queue[0]
 	_action_machine.start_action(_current_action.action_type, _current_action.args)
+
 
 #endregion
 
@@ -168,17 +168,22 @@ func calculate_action_priority_modifier(
 		/ (1 + pow(distance * _distance_weight / 1000, 2))
 	)
 
+
 func serialize() -> Dictionary:
 	return {
-		"_action_queue": _action_queue.map(func(element: QueuedAction) -> Dictionary: return element.serialize()),
+		"_action_queue":
+		_action_queue.map(func(element: QueuedAction) -> Dictionary: return element.serialize()),
 		"_current_action": _current_action.serialize()
-		}
+	}
+
 
 func deserialize(data: Dictionary) -> void:
 	for action_data: Dictionary in data["_action_queue"]:
 		_action_queue.append(QueuedAction.deserialize(action_data))
 	var action_dict: Dictionary = data["_current_action"]
 	_current_action = QueuedAction.deserialize(action_dict)
+
+
 #endregion
 
 #region helpers
@@ -197,16 +202,12 @@ func _on_action_machine_action_done() -> void:
 func _queue_sort(a: QueuedAction, b: QueuedAction) -> bool:
 	if a.args.keys().has("target"):
 		var target: Vector4i = a.args["target"]
-		a.priority = calculate_action_priority_modifier(
-			a.action_type, TEMP_BASE_PRIORITY, target
-		)
+		a.priority = calculate_action_priority_modifier(a.action_type, TEMP_BASE_PRIORITY, target)
 	else:
 		a.priority = calculate_action_priority_modifier(a.action_type, TEMP_BASE_PRIORITY)
 	if b.args.keys().has("target"):
 		var target: Vector4i = b.args["target"]
-		b.priority = calculate_action_priority_modifier(
-			b.action_type, TEMP_BASE_PRIORITY, target
-		)
+		b.priority = calculate_action_priority_modifier(b.action_type, TEMP_BASE_PRIORITY, target)
 	else:
 		b.priority = calculate_action_priority_modifier(b.action_type, TEMP_BASE_PRIORITY)
 	return a.priority > b.priority

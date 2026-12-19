@@ -19,14 +19,26 @@ var entity_type: EntityManager.types
 #region Textures
 
 # Move this into the new helper script and don't hardcode it
-var front_texture: CompressedTexture2D = load("res://features/entities/assets/directional/man_S.png")
+var front_texture: CompressedTexture2D = load(
+	"res://features/entities/assets/directional/man_S.png"
+)
 var left_texture: CompressedTexture2D = load("res://features/entities/assets/directional/man_E.png")
 var back_texture: CompressedTexture2D = load("res://features/entities/assets/directional/man_N.png")
-var right_texture: CompressedTexture2D = load("res://features/entities/assets/directional/man_W.png")
-var right_front_texture: CompressedTexture2D = load("res://features/entities/assets/directional/man_SE.png")
-var left_front_texture: CompressedTexture2D = load("res://features/entities/assets/directional/man_SW.png")
-var right_back_texture: CompressedTexture2D = load("res://features/entities/assets/directional/man_NE.png")
-var left_back_texture: CompressedTexture2D = load("res://features/entities/assets/directional/man_NW.png")
+var right_texture: CompressedTexture2D = load(
+	"res://features/entities/assets/directional/man_W.png"
+)
+var right_front_texture: CompressedTexture2D = load(
+	"res://features/entities/assets/directional/man_SE.png"
+)
+var left_front_texture: CompressedTexture2D = load(
+	"res://features/entities/assets/directional/man_SW.png"
+)
+var right_back_texture: CompressedTexture2D = load(
+	"res://features/entities/assets/directional/man_NE.png"
+)
+var left_back_texture: CompressedTexture2D = load(
+	"res://features/entities/assets/directional/man_NW.png"
+)
 
 #endregion
 
@@ -49,6 +61,7 @@ var inventory: BaseInventory
 var _components: Array[BaseComponent] = []
 
 #endregion
+
 
 #region Lifecycle
 func initialize(template: EntityTemplate, autogenerate: bool, components: Dictionary = {}) -> void:
@@ -101,9 +114,11 @@ func _process(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	_tick_components(BaseComponent.tick_types.physics, delta)
 
+
 #endregion
 
 #region Setup
+
 
 func _apply_template_data(template: EntityTemplate) -> void:
 	entity_data = template.entity_data.duplicate(true) if template.entity_data else null
@@ -139,9 +154,11 @@ func _update_label() -> void:
 	else:
 		name_label.text = name
 
+
 #endregion
 
 #region Private helpers
+
 
 func _tick_components(tick_type: int, delta: float) -> void:
 	for component in _components:
@@ -158,36 +175,48 @@ func rotate_sprite(direction: Vector2) -> void:
 	var octant := floori((angle + PI / 8.0) / (PI / 4.0)) % 8
 
 	match octant:
-		0: sprite.texture = right_texture
-		1: sprite.texture = right_front_texture
-		2: sprite.texture = front_texture
-		3: sprite.texture = left_front_texture
-		4: sprite.texture = left_texture
-		5: sprite.texture = left_back_texture
-		6: sprite.texture = back_texture
-		7: sprite.texture = right_back_texture
+		0:
+			sprite.texture = right_texture
+		1:
+			sprite.texture = right_front_texture
+		2:
+			sprite.texture = front_texture
+		3:
+			sprite.texture = left_front_texture
+		4:
+			sprite.texture = left_texture
+		5:
+			sprite.texture = left_back_texture
+		6:
+			sprite.texture = back_texture
+		7:
+			sprite.texture = right_back_texture
+
 
 #endregion
 
 #region Saving
 
+
 func serialize() -> Dictionary:
 	var result := {
-		"entity_id" : entity_id,
-		"template_id" : template_id,
-		"entity_type" :entity_type,
+		"entity_id": entity_id,
+		"template_id": template_id,
+		"entity_type": entity_type,
 		#I'm using var_to_str because THE FUCKASS VECTOR4I WON'T PARSE NORMALLY
-		"position" : var_to_str(GridUtils.world_coord_to_chunk_coord(position)),
-		"current_health" : current_health,
-		"current_action" : action_machine.serialize(),
-		"decision_maker" : decision_maker.serialize(),
-		"inventory" : inventory.serialize()
+		"position": var_to_str(GridUtils.world_coord_to_chunk_coord(position)),
+		"current_health": current_health,
+		"current_action": action_machine.serialize(),
+		"decision_maker": decision_maker.serialize(),
+		"inventory": inventory.serialize()
 	}
 	return result
+
 
 #endregion
 
 #region Debug (REMOVE LATER BEFORE CBT PLEEEEAAASE) CRITICAL CRITICAL CRITICAL CRITICAL CRITICAL
+
 
 func _input(event: InputEvent) -> void:
 	if not OS.is_debug_build():
@@ -217,8 +246,7 @@ func _input(event: InputEvent) -> void:
 			KEY_KP_SUBTRACT:
 				if ability_manager:
 					ability_manager._ability_xp[AbilityManager.ability_names.BUILD] = maxi(
-						0,
-						ability_manager._ability_xp[AbilityManager.ability_names.BUILD] - 1000
+						0, ability_manager._ability_xp[AbilityManager.ability_names.BUILD] - 1000
 					)
 					print(ability_manager.get_ability_level(AbilityManager.ability_names.BUILD))
 

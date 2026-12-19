@@ -53,9 +53,16 @@ func render_cell(
 
 	var instance: MultiMeshInstance2D = _tile_multimesh_instances[multimesh_key]
 	var index := coords.y * Chunk.CHUNK_SIZE + coords.x
-	instance.multimesh.set_instance_transform_2d(
-		index,
-		Transform2D(PI, 32 * coords + BuildableDB.get_tile(id).texture_params.offset) * Transform2D.FLIP_X,
+	(
+		instance
+		. multimesh
+		. set_instance_transform_2d(
+			index,
+			(
+				Transform2D(PI, 32 * coords + BuildableDB.get_tile(id).texture_params.offset)
+				* Transform2D.FLIP_X
+			),
+		)
 	)
 	if BuildableDB.get_tile(id).texture_params.can_autotile:
 		_set_tile_region(layer, coords)
@@ -88,19 +95,22 @@ func rebuild_from_cells() -> void:
 	_refresh_adjacent_chunk_borders()
 
 
-func _set_tile_transform(
-	id: int, layer: GlobalRef.tilemap_layers_enum, coords: Vector2i
-) -> void:
+func _set_tile_transform(id: int, layer: GlobalRef.tilemap_layers_enum, coords: Vector2i) -> void:
 	var multimesh_key := Vector2i(id, layer)
 	if not _tile_multimesh_instances.has(multimesh_key):
 		_create_tile_multimesh(id, layer)
 	var instance: MultiMeshInstance2D = _tile_multimesh_instances[multimesh_key]
 	var index := coords.y * Chunk.CHUNK_SIZE + coords.x
-	instance.multimesh.set_instance_transform_2d(
-		index,
-		Transform2D(
-			PI, 32 * coords + BuildableDB.get_tile(id).texture_params.offset
-		) * Transform2D.FLIP_X,
+	(
+		instance
+		. multimesh
+		. set_instance_transform_2d(
+			index,
+			(
+				Transform2D(PI, 32 * coords + BuildableDB.get_tile(id).texture_params.offset)
+				* Transform2D.FLIP_X
+			),
+		)
 	)
 
 
@@ -114,30 +124,30 @@ func erase_cell(
 	if _tile_multimesh_instances.has(multimesh_key):
 		var instance: MultiMeshInstance2D = _tile_multimesh_instances[multimesh_key]
 		var index := coords.y * Chunk.CHUNK_SIZE + coords.x
-		instance.multimesh.set_instance_transform_2d(index, Transform2D(PI, Vector2.ZERO) * Transform2D.FLIP_X)
+		instance.multimesh.set_instance_transform_2d(
+			index, Transform2D(PI, Vector2.ZERO) * Transform2D.FLIP_X
+		)
 		instance.multimesh.set_instance_custom_data(index, Color(0.0, 0.0, 0.0, 0.0))
 
 	_refresh_neighbor_regions(layer, coords)
 
-func render_item_pile(
-	id: int,
-	coords: Vector2i,
-	_count: int
-) -> void:
+
+func render_item_pile(id: int, coords: Vector2i, _count: int) -> void:
 	if not _item_multimesh_instances.has(id):
 		_create_item_multimesh(id)
 
 	var instance: MultiMeshInstance2D = _item_multimesh_instances[id]
 
 	var index := coords.y * Chunk.CHUNK_SIZE + coords.x
-	instance.multimesh.set_instance_transform_2d(
-		index,
-		Transform2D(PI, 32 * coords) * Transform2D.FLIP_X,
+	(
+		instance
+		. multimesh
+		. set_instance_transform_2d(
+			index,
+			Transform2D(PI, 32 * coords) * Transform2D.FLIP_X,
+		)
 	)
-	instance.multimesh.set_instance_custom_data(
-		index,
-		Color(0, 0, 1, 1)
-	)
+	instance.multimesh.set_instance_custom_data(index, Color(0, 0, 1, 1))
 
 
 ## Hides the visual for one item type at [param coords]. Other item types at
@@ -147,7 +157,9 @@ func erase_item_pile(id: int, coords: Vector2i) -> void:
 		return
 	var instance: MultiMeshInstance2D = _item_multimesh_instances[id]
 	var index := coords.y * Chunk.CHUNK_SIZE + coords.x
-	instance.multimesh.set_instance_transform_2d(index, Transform2D(PI, Vector2.ZERO) * Transform2D.FLIP_X)
+	instance.multimesh.set_instance_transform_2d(
+		index, Transform2D(PI, Vector2.ZERO) * Transform2D.FLIP_X
+	)
 	instance.multimesh.set_instance_custom_data(index, Color(0.0, 0.0, 0.0, 0.0))
 
 
@@ -172,6 +184,7 @@ func _create_item_multimesh(id: int) -> void:
 
 	_item_multimesh_instances[id] = instance
 	add_child(instance)
+
 
 ## Creates the tile multimesh for the indicated tile ID and layer.
 func _create_tile_multimesh(id: int, layer: GlobalRef.tilemap_layers_enum) -> void:
@@ -259,9 +272,7 @@ func _set_tile_region(layer: GlobalRef.tilemap_layers_enum, coords: Vector2i) ->
 
 
 ## Calculates one tile's region without recursively refreshing its neighbors.
-func _set_single_tile_region(
-	layer: GlobalRef.tilemap_layers_enum, coords: Vector2i
-) -> void:
+func _set_single_tile_region(layer: GlobalRef.tilemap_layers_enum, coords: Vector2i) -> void:
 	var id := chunk.get_cell(layer, coords)
 	if id == -1:
 		return
@@ -274,9 +285,13 @@ func _set_single_tile_region(
 		_detect_neighbors(layer, coords)
 	)
 	var instance_index := coords.y * Chunk.CHUNK_SIZE + coords.x
-	_tile_multimesh_instances[multimesh_key].multimesh.set_instance_custom_data(
-		instance_index,
-		Color(rect.position.x, rect.position.y, rect.size.x, rect.size.y),
+	(
+		_tile_multimesh_instances[multimesh_key]
+		. multimesh
+		. set_instance_custom_data(
+			instance_index,
+			Color(rect.position.x, rect.position.y, rect.size.x, rect.size.y),
+		)
 	)
 
 

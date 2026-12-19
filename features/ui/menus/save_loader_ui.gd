@@ -144,8 +144,7 @@ func _setup_card(scene: SaveCard, save_key: String) -> void:
 			(
 				"[color=red]" + metadata.version + "[/color]"
 				if not (
-					metadata.version
-					== ProjectSettings.get_setting("application/config/version")
+					metadata.version == ProjectSettings.get_setting("application/config/version")
 				)
 				else metadata.version
 			)
@@ -251,8 +250,7 @@ func _get_card_spawn_position(from_left: bool) -> Vector2:
 	var card_size := CARD_BASE_SIZE * CARD_SCALE
 	var container_size := _get_container_size()
 	return Vector2(
-		-card_size.x if from_left else container_size.x,
-		container_size.y / 2.0 - card_size.y / 2.0
+		-card_size.x if from_left else container_size.x, container_size.y / 2.0 - card_size.y / 2.0
 	)
 
 

@@ -13,9 +13,7 @@ extends BaseAction
 
 ## Action-machine identifier for this action implementation.
 ## Resumable phases of the wander action.
-enum steps {
-	wander
-}
+enum steps { wander }
 
 #endregion
 
@@ -33,8 +31,9 @@ var owner: BaseEntity
 
 #region init
 
+
 ## Caches the owning action machine and movement state references.
-func setup(action_machine : ActionMachine) -> void:
+func setup(action_machine: ActionMachine) -> void:
 	_parent = action_machine
 	owner = _parent.owner
 	_movement_component = owner.movement_component
@@ -44,9 +43,11 @@ func setup(action_machine : ActionMachine) -> void:
 	action_type = ActionMachine.action_types.wander
 	current_step = steps.wander
 
+
 #endregion
 
 #region lifecycle
+
 
 ## Starts a new wander run.
 func start(args: Dictionary = {}) -> void:
@@ -59,6 +60,7 @@ func start(args: Dictionary = {}) -> void:
 	_active = true
 	new_pos()
 
+
 ## Starts the action from an explicit [code]steps[/code] value.
 ##
 ## This wrapper is intentionally redundant so all actions expose the same
@@ -67,9 +69,11 @@ func start_from_step(args: Dictionary = {"partial": true}, step: int = steps.wan
 	current_step = step
 	start(args)
 
+
 #endregion
 
 #region helpers
+
 
 ## Picks a random reachable offset, moves there, then emits completion after a delay.
 func new_pos() -> void:
@@ -98,7 +102,9 @@ func new_pos() -> void:
 				new_pos()
 			return
 
-		_state_machine.change_state(StateMachine.state_types.move_state, {"target": _random_pos, "partial": true})
+		_state_machine.change_state(
+			StateMachine.state_types.move_state, {"target": _random_pos, "partial": true}
+		)
 	await _move_state.done
 	if not _active:
 		return
@@ -109,9 +115,11 @@ func new_pos() -> void:
 	if _active:
 		done.emit()
 
+
 #endregion
 
 #region lifecycle
+
 
 ## Cancels the current wander run and stops movement immediately.
 func stop() -> void:

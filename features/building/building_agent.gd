@@ -5,7 +5,6 @@ class_name BuildingAgent
 
 const CHUNK_SIZE = 16
 
-
 enum TileNeighbors {
 	TOP_LEFT = 0b100000000,
 	TOP = 0b010000000,
@@ -18,7 +17,6 @@ enum TileNeighbors {
 	BOTTOM_RIGHT = 0b000000001,
 }
 
-
 #region vars
 @onready var _multimesh_manager: SelectionMultimesh = $multimesh_manager
 
@@ -28,7 +26,6 @@ var _filtered_array: Array[Vector4i] = []
 
 @export var _default_selection_texture: Texture2D
 #endregion
-
 
 signal objects_built(object_id: int, coord_array: Array[Vector4i], queued: bool)
 
@@ -95,8 +92,7 @@ func filter_walls(tiles: Array[Vector4i], built_object: BuildableData) -> TileFi
 	for chunk_pos: Vector4i in tiles:
 		var chunk := GlobalRef.get_chunk(Vector2i(chunk_pos.x, chunk_pos.y)) as Chunk
 		var cell: int = chunk.get_cell(
-			GlobalRef.tilemap_layers_enum.walls,
-			Vector2i(chunk_pos.z, chunk_pos.w)
+			GlobalRef.tilemap_layers_enum.walls, Vector2i(chunk_pos.z, chunk_pos.w)
 		)
 
 		if built_object.valid_walls_id.has(cell) or built_object.valid_walls_id.is_empty():
@@ -114,8 +110,7 @@ func filter_terrain(tiles: Array[Vector4i], built_object: BuildableData) -> Tile
 	for chunk_pos: Vector4i in tiles:
 		var chunk := GlobalRef.get_chunk(Vector2i(chunk_pos.x, chunk_pos.y)) as Chunk
 		var cell: int = chunk.get_cell(
-			GlobalRef.tilemap_layers_enum.terrain,
-			Vector2i(chunk_pos.z, chunk_pos.w)
+			GlobalRef.tilemap_layers_enum.terrain, Vector2i(chunk_pos.z, chunk_pos.w)
 		)
 
 		if built_object.valid_terrain_id.is_empty():
@@ -138,8 +133,7 @@ func filter_ground(tiles: Array[Vector4i], built_object: BuildableData) -> TileF
 	for chunk_pos: Vector4i in tiles:
 		var chunk := GlobalRef.get_chunk(Vector2i(chunk_pos.x, chunk_pos.y)) as Chunk
 		var cell: int = chunk.get_cell(
-			GlobalRef.tilemap_layers_enum.ground,
-			Vector2i(chunk_pos.z, chunk_pos.w)
+			GlobalRef.tilemap_layers_enum.ground, Vector2i(chunk_pos.z, chunk_pos.w)
 		)
 
 		if built_object.valid_ground_id.is_empty():
@@ -154,9 +148,10 @@ func filter_ground(tiles: Array[Vector4i], built_object: BuildableData) -> TileF
 
 #endregion
 
-
 #region rect helpers
 @warning_ignore_start("int_as_enum_without_cast")
+
+
 ## Returns every tile in the preview selection together with the neighbor mask used for autotiling.
 func _get_rect_border_points_and_neighbors(
 	selection_rect: TileMapRect, is_filled: bool = false
@@ -251,9 +246,7 @@ func _get_rect_border_points_and_neighbors(
 							)
 						if y == min_yy:
 							mask &= ~(
-								TileNeighbors.TOP_LEFT
-								| TileNeighbors.TOP
-								| TileNeighbors.TOP_RIGHT
+								TileNeighbors.TOP_LEFT | TileNeighbors.TOP | TileNeighbors.TOP_RIGHT
 							)
 						points.append(PreviewPoint.new(Vector4i(c_x, c_y, x, y), mask))
 		return points
@@ -273,12 +266,16 @@ func _get_rect_border_points_and_neighbors(
 				mask |= TileNeighbors.RIGHT
 
 			if (x == max_xx and c_x == chunk_max.x) or (x == min_xx and c_x == chunk_min.x):
-				points.append(PreviewPoint.new(
-					Vector4i(c_x, chunk_min.y, x, tile_min.y), mask | TileNeighbors.BOTTOM
-				))
-				points.append(PreviewPoint.new(
-					Vector4i(c_x, chunk_max.y, x, tile_max.y), mask | TileNeighbors.TOP
-				))
+				points.append(
+					PreviewPoint.new(
+						Vector4i(c_x, chunk_min.y, x, tile_min.y), mask | TileNeighbors.BOTTOM
+					)
+				)
+				points.append(
+					PreviewPoint.new(
+						Vector4i(c_x, chunk_max.y, x, tile_max.y), mask | TileNeighbors.TOP
+					)
+				)
 			else:
 				points.append(PreviewPoint.new(Vector4i(c_x, chunk_min.y, x, tile_min.y), mask))
 				points.append(PreviewPoint.new(Vector4i(c_x, chunk_max.y, x, tile_max.y), mask))
@@ -316,9 +313,7 @@ func _neighbor_array_to_map_rect_array(
 	assert(texture_data, "There must be a texture data here!")
 
 	for pair: PreviewPoint in neighbor_array:
-		output.append(PreviewRect.new(
-			pair.coords, texture_data.get_terrain_tile_rect(pair.mask)
-		))
+		output.append(PreviewRect.new(pair.coords, texture_data.get_terrain_tile_rect(pair.mask)))
 
 	return output
 
@@ -336,7 +331,9 @@ func _on_input_handler_region_selected(_rect: TileMapRect) -> void:
 ## Refreshes the preview meshes whenever the current selection changes.
 func _on_input_handler_region_updated(rect: TileMapRect) -> void:
 	if _current_item and _current_item.selection_type != BuildableData.SelectionTypes.SINGLE:
-		var neighbors := _get_rect_border_points_and_neighbors(rect.normalize(), _current_item.selection_type == BuildableData.SelectionTypes.FILLED)
+		var neighbors := _get_rect_border_points_and_neighbors(
+			rect.normalize(), _current_item.selection_type == BuildableData.SelectionTypes.FILLED
+		)
 		var rects := _neighbor_array_to_map_rect_array(neighbors, _current_item.texture_params)
 		var rect_map: Dictionary[Vector4i, Rect2] = {}
 
@@ -361,12 +358,19 @@ func _on_input_handler_region_updated(rect: TileMapRect) -> void:
 		)
 	elif _current_item:
 		var filtered_coord := filter_tiles([rect.end], _current_item)
-		var valid_coords := {GridUtils.chunk_coord_to_world_coord(filtered_coord.valid[0]): Rect2i(0,0,1,1)} if not filtered_coord.valid.is_empty() else {}
+		var valid_coords := (
+			{GridUtils.chunk_coord_to_world_coord(filtered_coord.valid[0]): Rect2i(0, 0, 1, 1)}
+			if not filtered_coord.valid.is_empty()
+			else {}
+		)
 		_filtered_array = filtered_coord.valid
-		var invalid_coords := {GridUtils.chunk_coord_to_world_coord(filtered_coord.invalid[0]): Rect2i(0,0,1,1)} if not filtered_coord.invalid.is_empty() else {}
+		var invalid_coords := (
+			{GridUtils.chunk_coord_to_world_coord(filtered_coord.invalid[0]): Rect2i(0, 0, 1, 1)}
+			if not filtered_coord.invalid.is_empty()
+			else {}
+		)
 		_multimesh_manager.create_mesh_instances(
-			{"valid": valid_coords, "invalid": invalid_coords},
-			_current_item.texture_params.offset
+			{"valid": valid_coords, "invalid": invalid_coords}, _current_item.texture_params.offset
 		)
 
 
@@ -393,8 +397,10 @@ func _on_ui_manager_building_selected(id: int) -> void:
 func fill_array(tiles: Array[Vector4i], built_object: BuildableData, queued: bool) -> void:
 	GlobalLogger.write_to_logs(
 		self,
-		"Filling array with tile id: %d, on layer: %d. Coords: %s. Queued: %s"
-		% [built_object.id, built_object.layer, str(tiles), str(queued)]
+		(
+			"Filling array with tile id: %d, on layer: %d. Coords: %s. Queued: %s"
+			% [built_object.id, built_object.layer, str(tiles), str(queued)]
+		)
 	)
 
 	for coord: Vector4i in tiles:
@@ -407,23 +413,26 @@ func fill_array(tiles: Array[Vector4i], built_object: BuildableData, queued: boo
 
 	objects_built.emit(built_object.id, tiles, queued)
 
+
 ## Plain tile erasing, mainly used to delete tiles without a trace
 func erase_tiles(tiles: Array[Vector4i], layer: GlobalRef.tilemap_layers_enum) -> void:
 	GlobalLogger.write_to_logs(
-		self,
-		"Erasing array on layer: %d. Coords: %s."
-		% [layer, str(tiles)]
+		self, "Erasing array on layer: %d. Coords: %s." % [layer, str(tiles)]
 	)
 	for coord: Vector4i in tiles:
 		var chunk := GlobalRef.get_chunk(Vector2i(coord.x, coord.y)) as Chunk
 		chunk.erase_cell(Vector2i(coord.z, coord.w), layer)
 
+
 ## Tile demolishing. Currently used for dropping items
 func demolish_tiles(tiles: Array[Vector4i], layer: GlobalRef.tilemap_layers_enum) -> void:
 	for coord: Vector4i in tiles:
 		var chunk := GlobalRef.get_chunk(Vector2i(coord.x, coord.y)) as Chunk
-		if not BuildableDB.get_tile(chunk.get_cell(layer, Vector2i(coord.z, coord.w))): continue
-		var inv: DropData = BuildableDB.get_tile(chunk.get_cell(layer, Vector2i(coord.z, coord.w))).drop_params
+		if not BuildableDB.get_tile(chunk.get_cell(layer, Vector2i(coord.z, coord.w))):
+			continue
+		var inv: DropData = (
+			BuildableDB.get_tile(chunk.get_cell(layer, Vector2i(coord.z, coord.w))).drop_params
+		)
 		if inv:
 			inv.drop(coord)
 	erase_tiles(tiles, layer)

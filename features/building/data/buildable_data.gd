@@ -12,11 +12,7 @@ extends Resource
 ## Instances are expected to live in [code]res://features/building/data/buildings/[/code] so
 ## that the [code]BuildableDB[/code] singleton can discover them automatically.
 
-enum SelectionTypes {
-	SINGLE,
-	HOLLOW,
-	FILLED
-}
+enum SelectionTypes { SINGLE, HOLLOW, FILLED }
 
 @export_subgroup("Base")
 ## Unique numeric identifier for this buildable.

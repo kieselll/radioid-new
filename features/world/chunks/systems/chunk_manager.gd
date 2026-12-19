@@ -35,6 +35,7 @@ const CHUNK_SIZE = 16
 
 #region Private Classes
 
+
 class ChunkData:
 	var ground_layer: Array = []
 	var terrain_layer: Array = []
@@ -43,6 +44,7 @@ class ChunkData:
 	var wall_queued_layer: Array = []
 	var terrain_queued_d_layer: Array = []
 	var wall_queued_d_layer: Array = []
+
 
 #endregion
 
@@ -56,10 +58,12 @@ signal chunk_generated(coords: Vector2i)
 
 #region Lifecycle
 
+
 func _ready() -> void:
 	@warning_ignore("unsafe_call_argument")
 	render_distance = int(GlobalCfg.get_setting("graphics", "render_distance", render_distance))
 	world_seed = GlobalSaver.current_save.world_seed if GlobalSaver.current_save else randi()
+
 
 func _process(_delta: float) -> void:
 	if not unload_queue.is_empty():
@@ -79,8 +83,10 @@ func _process(_delta: float) -> void:
 			instantiate_chunk(generate_new_chunk(load_queue[-1], world_seed), load_queue[-1])
 		elif loaded_chunk is Array:
 			instantiate_chunk(decompress_chunk(loaded_chunk as Array), load_queue[-1])
-		var entities : Dictionary = GlobalSaver.read_chunk_entities(load_queue[-1])
-		var entity_manager : EntityManager = get_node(GlobalRef.get_handler(GlobalRef.handlers_enum.entity_manager))
+		var entities: Dictionary = GlobalSaver.read_chunk_entities(load_queue[-1])
+		var entity_manager: EntityManager = get_node(
+			GlobalRef.get_handler(GlobalRef.handlers_enum.entity_manager)
+		)
 		for entity: Dictionary in entities.values():
 			entity_manager.deserialize_entity(entity)
 		load_queue.remove_at(-1)
@@ -129,9 +135,7 @@ func _queue_missing_visible_chunks() -> bool:
 		for j: int in render_distance:
 			@warning_ignore("integer_division")
 			var coords := (
-				Vector2i(i, j)
-				+ current_chunk
-				- Vector2i(render_distance / 2, render_distance / 2)
+				Vector2i(i, j) + current_chunk - Vector2i(render_distance / 2, render_distance / 2)
 			)
 			var has_live_chunk := chunks.has(coords) and is_instance_valid(chunks[coords])
 			if has_live_chunk or load_queue.has(coords):
@@ -151,9 +155,11 @@ func _queue_missing_visible_chunks() -> bool:
 		)
 	return queued_any
 
+
 #endregion
 
 #region Chunk Data
+
 
 func generate_new_layer(
 	_coords: Vector2i, layer: GlobalRef.tilemap_layers_enum, _seed: int
@@ -179,21 +185,15 @@ func decompress_chunk(compressed_chunk: Array) -> ChunkData:
 	chunk.terrain_layer = decompress_layer(terrain_data)
 	chunk.wall_layer = decompress_layer(wall_data)
 	var terrain_queued_data: Array = compressed_chunk[GlobalRef.tilemap_layers_enum.terrain_queued]
-	chunk.terrain_queued_layer = decompress_layer(
-		terrain_queued_data
-	)
+	chunk.terrain_queued_layer = decompress_layer(terrain_queued_data)
 	var wall_queued_data: Array = compressed_chunk[GlobalRef.tilemap_layers_enum.walls_queued]
-	chunk.wall_queued_layer = decompress_layer(
-		wall_queued_data
-	)
-	var terrain_delete_data: Array = compressed_chunk[GlobalRef.tilemap_layers_enum.terrain_queued_d]
-	chunk.terrain_queued_d_layer = decompress_layer(
-		terrain_delete_data
-	)
+	chunk.wall_queued_layer = decompress_layer(wall_queued_data)
+	var terrain_delete_data: Array = compressed_chunk[
+		GlobalRef.tilemap_layers_enum.terrain_queued_d
+	]
+	chunk.terrain_queued_d_layer = decompress_layer(terrain_delete_data)
 	var wall_delete_data: Array = compressed_chunk[GlobalRef.tilemap_layers_enum.walls_queued_d]
-	chunk.wall_queued_d_layer = decompress_layer(
-		wall_delete_data
-	)
+	chunk.wall_queued_d_layer = decompress_layer(wall_delete_data)
 	return chunk
 
 
@@ -238,24 +238,28 @@ func instantiate_chunk(new_chunk: ChunkData, coords: Vector2i) -> void:
 	chunk_node.position = coords * CHUNK_SIZE * 32 + Vector2i(16, 16)
 	GlobalRef.add_chunk(coords, chunk_node)
 
-	chunk_node.initialize_cells(
-		[
-			new_chunk.ground_layer,
-			new_chunk.terrain_layer,
-			new_chunk.wall_layer,
-			new_chunk.terrain_queued_layer,
-			new_chunk.wall_queued_layer,
-			new_chunk.terrain_queued_d_layer,
-			new_chunk.wall_queued_d_layer,
-		]
+	(
+		chunk_node
+		. initialize_cells(
+			[
+				new_chunk.ground_layer,
+				new_chunk.terrain_layer,
+				new_chunk.wall_layer,
+				new_chunk.terrain_queued_layer,
+				new_chunk.wall_queued_layer,
+				new_chunk.terrain_queued_d_layer,
+				new_chunk.wall_queued_d_layer,
+			]
+		)
 	)
 
 	chunk_generated.emit(coords)
 
+
 #endregion
 
-
 #region Public Helpers
+
 
 func get_render_quad() -> Rect2i:
 	@warning_ignore("integer_division")

@@ -3,7 +3,7 @@ extends BaseComponent
 class_name AbilityManager
 ## A pawn component that manages a pawn's abilities in building, medical, etc...
 
-enum ability_names { BUILD, COOK, SHOOT, FIGHT}
+enum ability_names { BUILD, COOK, SHOOT, FIGHT }
 
 var ability_name_map: Dictionary[ActionMachine.action_types, ability_names] = {
 	ActionMachine.action_types.build: ability_names.BUILD
@@ -12,11 +12,14 @@ var _parent: BaseEntity
 
 # CRITICAL POPULATE THIS ^^^
 
+
 func tick(_delta: float) -> void:
 	pass
 
+
 func setup(parent: BaseEntity) -> void:
 	_parent = parent
+
 
 func xp_to_level(xp: int) -> int:
 	return floori(log((xp + 10) / 1000.) / log(1.4))

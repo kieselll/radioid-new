@@ -3,6 +3,7 @@ extends ColorRect
 @export var list_map: Dictionary[String, ItemList] = {}
 @export var fallback_texture: Texture2D
 
+
 func _ready() -> void:
 	for list: ItemList in list_map.values():
 		list.clear()

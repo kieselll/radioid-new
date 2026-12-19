@@ -13,9 +13,7 @@ func _ready() -> void:
 	var movement_setting: Variant = GlobalCfg.get_setting(
 		"controls", "camera_movement_sensitivity", 100
 	)
-	var zoom_setting: Variant = GlobalCfg.get_setting(
-		"controls", "camera_zoom_sensitivity", 100
-	)
+	var zoom_setting: Variant = GlobalCfg.get_setting("controls", "camera_zoom_sensitivity", 100)
 	var invert_movement_setting: Variant = GlobalCfg.get_setting(
 		"controls", "invert_camera_movement", false
 	)
@@ -37,9 +35,13 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("zoom_in_mouse"):
-		_target_zoom = (zoom / _zoom_step if _invert_zoom else zoom * _zoom_step).clamp(min_zoom, max_zoom)
+		_target_zoom = (zoom / _zoom_step if _invert_zoom else zoom * _zoom_step).clamp(
+			min_zoom, max_zoom
+		)
 	elif event.is_action_pressed("zoom_out_mouse"):
-		_target_zoom = (zoom * _zoom_step if _invert_zoom else zoom / _zoom_step).clamp(min_zoom, max_zoom)
+		_target_zoom = (zoom * _zoom_step if _invert_zoom else zoom / _zoom_step).clamp(
+			min_zoom, max_zoom
+		)
 
 
 func _on_input_handler_movement_key_pressed(direction: Vector2i, delta: float) -> void:

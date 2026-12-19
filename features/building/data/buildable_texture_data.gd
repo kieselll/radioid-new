@@ -84,6 +84,7 @@ enum tile_neigbors {
 	0b011011000: Vector2i(11, 3)
 }
 
+
 ## Returns a normalized UV rect for the atlas cell matching [param neighbors_mask].
 ##
 ## If autotiling is disabled, the first atlas cell is used. If the mask is

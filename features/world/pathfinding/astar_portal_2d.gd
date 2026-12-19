@@ -22,11 +22,7 @@ class Portal:
 	@warning_ignore_start("shadowed_variable")
 
 	func _init(
-		id: Vector4i,
-		coords: Vector2i,
-		g_value: float,
-		path_goal: Vector2i,
-		parent: Variant = null
+		id: Vector4i, coords: Vector2i, g_value: float, path_goal: Vector2i, parent: Variant = null
 	) -> void:
 		self.id = id
 		self.coords = coords

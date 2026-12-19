@@ -28,10 +28,7 @@ func _on_listen_button_toggled(toggled_on: bool, button: BaseButton) -> void:
 		var linked_path: NodePath = button.get_meta(&"linked_list")
 		var linked_control := button.get_node(linked_path) as Control
 		linked_control.set_visible(toggled_on)
-		GlobalLogger.write_to_logs(
-			button,
-			"Toggled visibility of %s" % linked_control.name
-		)
+		GlobalLogger.write_to_logs(button, "Toggled visibility of %s" % linked_control.name)
 
 
 func _on_list_item_selected(item_index: int, list_name: StringName) -> void:

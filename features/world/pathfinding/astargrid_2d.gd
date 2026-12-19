@@ -21,6 +21,7 @@ const LOCAL_NEIGHBOR_OFFSETS: Array[Vector2i] = [
 ]
 const CROSS_CHUNK_ALIGNMENT_OFFSETS: Array[int] = [-1, 0, 1]
 
+
 class PathRequest:
 	var start: Vector4i
 	var end: Vector4i
@@ -63,6 +64,7 @@ var astarportal := AstarPortal2D.new(self)
 @export var pathfinding_calc_per_frame: int = 2
 #endregion
 
+
 #region lifecycle
 func _ready() -> void:
 	chunk_manager = get_node(GlobalRef.get_handler(GlobalRef.handlers_enum.chunk_manager))
@@ -89,7 +91,6 @@ func _process(_delta: float) -> void:
 var rpath: Array[Vector4i] = []
 # E for exact
 var epath: PackedVector4Array = []
-
 
 # Something was here
 #
@@ -118,11 +119,16 @@ func _draw() -> void:
 				GridUtils.chunk_coord_to_world_coord(epath[i + 1]) + Vector2i(16, 16),
 				Color.GREEN
 			)
-			draw_circle(GridUtils.chunk_coord_to_world_coord(epath[i]) + Vector2i(16, 16), 3, Color.GREEN)
-		draw_circle(GridUtils.chunk_coord_to_world_coord(epath[-1]) + Vector2i(16, 16), 10, Color.YELLOW)
+			draw_circle(
+				GridUtils.chunk_coord_to_world_coord(epath[i]) + Vector2i(16, 16), 3, Color.GREEN
+			)
+		draw_circle(
+			GridUtils.chunk_coord_to_world_coord(epath[-1]) + Vector2i(16, 16), 10, Color.YELLOW
+		)
 
 
 #endregion
+
 
 #region chunk events
 func _on_chunk_manager_chunk_deleted(coords: Vector2i) -> void:
@@ -183,6 +189,7 @@ func _on_chunk_manager_chunk_generated(coords: Vector2i) -> void:
 
 #endregion
 
+
 #region portal initializing (outdated)
 func _connect_portals(from_id: Vector4i, to_id: Vector4i, weight: float) -> void:
 	if not portal_nodes.has(from_id):
@@ -212,15 +219,17 @@ func _calculate_astar_path_cost(astar: AStarGrid2D, path: PackedVector2Array) ->
 
 
 func _calculate_cross_chunk_cost(from_node: Vector4i, to_node: Vector4i) -> float:
-	return calculate_global_tile_coords(from_node).distance_to(calculate_global_tile_coords(to_node))
+	return calculate_global_tile_coords(from_node).distance_to(
+		calculate_global_tile_coords(to_node)
+	)
 
 
 ## Returns whether a cardinal chunk-edge crossing is allowed. Diagonal crossings
 ## require both tiles beside the crossed corner to be walkable.
-func _can_traverse_cross_chunk_step(
-	from_node: Vector4i, to_node: Vector4i, side: Vector2i
-) -> bool:
-	var global_delta := calculate_global_tile_coords(to_node) - calculate_global_tile_coords(from_node)
+func _can_traverse_cross_chunk_step(from_node: Vector4i, to_node: Vector4i, side: Vector2i) -> bool:
+	var global_delta := (
+		calculate_global_tile_coords(to_node) - calculate_global_tile_coords(from_node)
+	)
 	if absi(global_delta.x) > 1 or absi(global_delta.y) > 1:
 		return false
 	if global_delta.x == 0 or global_delta.y == 0:
@@ -228,11 +237,7 @@ func _can_traverse_cross_chunk_step(
 
 	var source_local := calculate_local_tile_coords(from_node)
 	var target_local := calculate_local_tile_coords(to_node)
-	var sideways_step := (
-		Vector2i(global_delta.x, 0)
-		if side.y != 0
-		else Vector2i(0, global_delta.y)
-	)
+	var sideways_step := Vector2i(global_delta.x, 0) if side.y != 0 else Vector2i(0, global_delta.y)
 	var source_side_tile := source_local + sideways_step
 	var target_side_tile := target_local - sideways_step
 	var source_chunk := Vector2i(from_node.x, from_node.y)
@@ -252,6 +257,7 @@ func _clear_temporary_portals() -> void:
 	for portal: Vector4i in portals.duplicate():
 		if portal is Vector4i and calculate_node_side(portal) == Vector2i.ZERO:
 			erase_portal(portal)
+
 
 func handle_portals_by_coords(coords: Vector2i) -> void:
 	if not astargrids.has(coords) or not portals_by_coords.has(coords):
@@ -338,9 +344,7 @@ func handle_chunk_edge(coords: Vector2i, direction: Vector2i) -> void:
 				var offset: int = (
 					0
 					if portal_count == 1
-					else roundi(
-						float(mult) * float(span - 1) / float(portal_count - 1)
-					)
+					else roundi(float(mult) * float(span - 1) / float(portal_count - 1))
 				)
 				var coord: Vector4i = (
 					Vector4i(coords.x, coords.y, portal_start + offset, self_constant)
@@ -382,6 +386,7 @@ func handle_chunk_edge(coords: Vector2i, direction: Vector2i) -> void:
 
 
 #endregion
+
 
 #region path stuff
 func get_rough_path(start: Vector4i, end: Vector4i) -> Array[Vector4i]:
@@ -571,6 +576,7 @@ func _queue_path_request(from: Vector4i, to: Vector4i, callback: Callable) -> vo
 
 #endregion
 
+
 #region portal stuff (outdated)
 func erase_portal(coord: Vector4i) -> void:
 	# We only delete a portal if it exists in the first place
@@ -604,7 +610,10 @@ func get_portal(coord: Vector4i) -> Variant:
 	if portal_lookup.has(coord):
 		return coord
 	return null
+
+
 #endregion
+
 
 #region chunks stuff
 func recalc_dirty_chunks() -> void:
@@ -620,7 +629,9 @@ func recalc_dirty_chunks() -> void:
 			handle_chunk_edge(i, dir)
 		handle_portals_by_coords(i)
 
+
 #endregion
+
 
 #region helpers
 func _collect_chunk_portals(chunk_coords: Vector2i) -> Array[Vector4i]:
@@ -721,18 +732,24 @@ func _queue_chunk_portal_processing(chunk_coords: Vector2i, chunk_portals: Array
 
 	pending_portal_connection_chunks[chunk_coords] = generation
 	for source_index: int in range(chunk_portals.size()):
-		portal_connection_queue.append(
-			{
-				"chunk_coords": chunk_coords,
-				"generation": generation,
-				"source_index": source_index,
-			}
+		(
+			portal_connection_queue
+			. append(
+				{
+					"chunk_coords": chunk_coords,
+					"generation": generation,
+					"source_index": source_index,
+				}
+			)
 		)
 
 
 func _process_portal_connection_queue() -> void:
 	var processed_jobs := 0
-	while processed_jobs < pathfinding_calc_per_frame and portal_connection_queue_head < portal_connection_queue.size():
+	while (
+		processed_jobs < pathfinding_calc_per_frame
+		and portal_connection_queue_head < portal_connection_queue.size()
+	):
 		var job: Dictionary = portal_connection_queue[portal_connection_queue_head]
 		portal_connection_queue_head += 1
 		var chunk_coords: Vector2i = job["chunk_coords"]
@@ -763,7 +780,10 @@ func _process_portal_connection_queue() -> void:
 	if portal_connection_queue_head >= portal_connection_queue.size():
 		portal_connection_queue.clear()
 		portal_connection_queue_head = 0
-	elif portal_connection_queue_head > 256 and portal_connection_queue_head * 2 >= portal_connection_queue.size():
+	elif (
+		portal_connection_queue_head > 256
+		and portal_connection_queue_head * 2 >= portal_connection_queue.size()
+	):
 		portal_connection_queue = portal_connection_queue.slice(portal_connection_queue_head)
 		portal_connection_queue_head = 0
 
@@ -776,9 +796,9 @@ func _build_local_portal_connections_for_source(
 	var distances := _calculate_chunk_distances(astar, calculate_local_tile_coords(source_portal))
 	for target_index: int in range(source_index + 1, chunk_portals.size()):
 		var target_portal: Vector4i = chunk_portals[target_index]
-		var calculated_weight: float = (
-			distances[_get_local_tile_index(calculate_local_tile_coords(target_portal))]
-		)
+		var calculated_weight: float = distances[_get_local_tile_index(
+			calculate_local_tile_coords(target_portal)
+		)]
 		if calculated_weight >= UNREACHABLE_PORTAL_COST:
 			continue
 		_connect_portals(source_portal, target_portal, calculated_weight)
@@ -847,6 +867,7 @@ func calculate_node_side(node_coords: Vector4i) -> Vector2i:
 
 
 #endregion
+
 
 #region API
 ## Marks tile as solid for the Astar pathfinders.[br]

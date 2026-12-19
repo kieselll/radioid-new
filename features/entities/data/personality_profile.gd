@@ -23,5 +23,5 @@ extends Resource
 
 
 ## Returns whether the profile contains [param trait_name].
-func has_trait(trait_name : StringName) -> bool:
+func has_trait(trait_name: StringName) -> bool:
 	return traits.has(trait_name)

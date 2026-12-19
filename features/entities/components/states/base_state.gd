@@ -8,7 +8,7 @@ var _active: bool = false
 
 signal done
 
-@abstract func setup(state_machine : StateMachine) -> void
+@abstract func setup(state_machine: StateMachine) -> void
 
 @abstract func start(args: Dictionary[String, Variant] = {}) -> void
 

@@ -6,6 +6,7 @@ class_name HaulAction
 ## The action is registered in [ActionMachine], but its execution flow is not
 ## implemented yet.
 
+
 ## Prepares the haul action for use by an [ActionMachine].
 func setup(_action_machine: ActionMachine) -> void:
 	action_type = ActionMachine.action_types.haul

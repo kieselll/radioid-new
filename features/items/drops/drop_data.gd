@@ -5,6 +5,7 @@ class_name DropData
 
 @export var pools: Array[ItemPool] = []
 
+
 func drop(position: Vector4i) -> void:
 	var chunk: Chunk = GlobalRef.get_chunk(Vector2i(position.x, position.y))
 	var item_manager: ItemManager = chunk.item_manager

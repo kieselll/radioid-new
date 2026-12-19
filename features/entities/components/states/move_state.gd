@@ -10,10 +10,12 @@ var _target: Vector4i = Vector4i.ZERO
 
 const state_name: StringName = &"move_state"
 
+
 func setup(state_machine: StateMachine) -> void:
 	_parent = state_machine
 	owner = _parent.owner
 	_movement_component = owner.movement_component
+
 
 func start(args: Dictionary = {}) -> void:
 	GlobalLogger.write_to_logs(owner, "Started moving")

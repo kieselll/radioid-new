@@ -4,11 +4,7 @@ extends Resource
 ## Core gameplay stats for an entity template or spawned pawn.
 
 ## Logical faction used for relationship and targeting systems.
-enum Factions {
-	neutral,
-	allies,
-	enemies
-}
+enum Factions { neutral, allies, enemies }
 
 ## Display name shown in labels and UI.
 @export var display_name: StringName = &"entity"

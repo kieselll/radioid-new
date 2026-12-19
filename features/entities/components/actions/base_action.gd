@@ -28,18 +28,21 @@ signal done
 #region API
 
 ## Binds the action to its owning [ActionMachine].
-@abstract func setup(action_machine : ActionMachine) -> void
+@abstract func setup(action_machine: ActionMachine) -> void
 
 ## Starts executing the action with the provided [param args].
 @abstract func start(args: Dictionary[StringName, Variant] = {}) -> void
+
 
 ## Restarts the action at a serialized step.
 func start_from_step(args: Dictionary = {}, step: int = 0) -> void:
 	current_step = step
 	start(args)
 
+
 ## Stops the action and leaves it in an inactive state.
 @abstract func stop() -> void
+
 
 ## Returns [code]true[/code] while the action is actively running.
 func is_active() -> bool:

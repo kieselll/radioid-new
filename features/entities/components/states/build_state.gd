@@ -9,11 +9,13 @@ var owner: BaseEntity
 
 const state_name: StringName = &"build_state"
 
+
 func setup(state_machine: StateMachine) -> void:
 	_parent = state_machine
 	owner = _parent.owner
 	_movement_component = owner.movement_component
 	_building_component = owner.building_component
+
 
 func start(args: Dictionary = {}) -> void:
 	print(typeof(args["target"]))

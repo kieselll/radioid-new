@@ -35,8 +35,10 @@ func _ready() -> void:
 	var max_button_size := Vector2(0, 0)
 	var button_x_position: float = INT32_MAX
 	for i in menu_buttons:
-		if i.size > max_button_size: max_button_size = i.size
-		if i.position.x < button_x_position: button_x_position = i.position.x
+		if i.size > max_button_size:
+			max_button_size = i.size
+		if i.position.x < button_x_position:
+			button_x_position = i.position.x
 		print(max_button_size)
 		print(button_x_position)
 		i.pivot_offset_ratio = Vector2(0.5, 0.5)
@@ -47,6 +49,7 @@ func _ready() -> void:
 		i.size = max_button_size
 		i.position.x = button_x_position
 
+
 func _process(delta: float) -> void:
 	$Node2D/right_border.position.x = window.size.x
 	$Node2D/bottom_border.position.y = window.size.y
@@ -55,6 +58,7 @@ func _process(delta: float) -> void:
 
 	for i in rigid_bodies:
 		i.apply_central_force(window_velocity)
+
 
 func _animate_button(button: Button, button_scale: Vector2, color: Color) -> void:
 	var tween = create_tween().set_parallel(true).set_ease(Tween.EASE_IN_OUT)

@@ -1,7 +1,6 @@
 extends Resource
 class_name DropItem
 
-
 @export_range(0.0, 100.0, 0.1) var weight: float
 ## id == -1 is an alias for empty entry, as a backup
 @export_subgroup("Non-Empty")
@@ -22,17 +21,20 @@ class_name DropItem
 
 	@abstract func get_random_value() -> Variant
 
+
 class IntDataItem:
 	extends DataItem
 
 	func get_random_value() -> int:
 		return floori(curve.sample(randf()))
 
+
 class FloatDataItem:
 	extends DataItem
 
 	func get_random_value() -> float:
 		return curve.sample(randf())
+
 
 class ValueDataItem:
 	extends DataItem
@@ -41,9 +43,11 @@ class ValueDataItem:
 	func get_random_value() -> Variant:
 		return value_map.get(floori(curve.sample(randf())), value_map[0])
 
+
 #endregion
 
 #region API
+
 
 func get_items() -> Array[ItemManager.BaseItem]:
 	if id == -1 or not non_empty:

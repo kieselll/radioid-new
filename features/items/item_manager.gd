@@ -5,6 +5,7 @@ class_name ItemManager
 
 #region Classes
 
+
 ## Represents one item type and its associated variant data.
 class BaseItem:
 	## The identifier of the item type.
@@ -16,7 +17,6 @@ class BaseItem:
 	func _init(_id: int, _data: Dictionary[String, Variant]) -> void:
 		self.id = _id
 		self.data = _data.duplicate(true)
-
 
 
 ## Stores a positive number of items that share the same item ID and variant data.
@@ -43,7 +43,6 @@ class ItemGroup:
 	func add_items(amount: int) -> void:
 		assert(amount > 0, "The number of items to add must be greater than zero.")
 		count += amount
-
 
 
 ## Stores and indexes item groups so variants can be found by their data.
@@ -79,7 +78,8 @@ class ItemPile:
 		assert(item.id == id, "Item ID must match pile ID")
 		for param_name: String in item.data:
 			var param_value: Variant = item.data[param_name]
-			if not data_map.has(param_name): data_map[param_name] = {}
+			if not data_map.has(param_name):
+				data_map[param_name] = {}
 			var id_array: Array[int] = []
 			id_array.assign(data_map[param_name].get(param_value, []))
 			id_array.append(variant_id)
@@ -89,8 +89,10 @@ class ItemPile:
 	func unindex_item(item: BaseItem, variant_id: int) -> void:
 		for param_name: String in item.data:
 			var param_value: Variant = item.data[param_name]
-			if not data_map.has(param_name): continue
-			if not data_map[param_name].has(param_value): continue
+			if not data_map.has(param_name):
+				continue
+			if not data_map[param_name].has(param_value):
+				continue
 			var id_array: Array[int] = []
 			id_array.assign(data_map[param_name][param_value])
 			id_array.erase(variant_id)
@@ -100,6 +102,7 @@ class ItemPile:
 				data_map[param_name][param_value] = id_array
 			if data_map[param_name].is_empty():
 				data_map.erase(param_name)
+
 #endregion
 
 #region API
@@ -108,10 +111,7 @@ class ItemPile:
 	## data fields; exclusive searches require the group's data to match exactly.
 	## Empty non-exclusive data matches every group, while empty exclusive data
 	## matches only groups that also have no data.
-	func find_item(
-		data: Dictionary[String, Variant] = {},
-		exclusive: bool = false
-	) -> Array[int]:
+	func find_item(data: Dictionary[String, Variant] = {}, exclusive: bool = false) -> Array[int]:
 		if data.is_empty():
 			var all_results: Array[int] = []
 			for variant_id: int in items:
@@ -233,8 +233,11 @@ signal item_pile_deleted(position: Vector2i, id: int)
 
 #region API
 
-func add_item(id: int, position: Vector2i, count: int, data: Dictionary[String, Variant], forced: bool = false) -> void:
-	assert(Rect2i(0,0,16,16).has_point(position), "Coordinates out of chunk bounds")
+
+func add_item(
+	id: int, position: Vector2i, count: int, data: Dictionary[String, Variant], forced: bool = false
+) -> void:
+	assert(Rect2i(0, 0, 16, 16).has_point(position), "Coordinates out of chunk bounds")
 	assert(count > 0, "Cannot add negatively sized or empty pile")
 	var piles := get_item_piles(position)
 	var pile := _find_pile(piles, id)
@@ -253,14 +256,14 @@ func add_item(id: int, position: Vector2i, count: int, data: Dictionary[String, 
 ## Returns the first pile at [param position]. Prefer [method get_item_piles] or
 ## [method get_item_pile_matching] when a tile can contain multiple item types.
 func get_item_pile(position: Vector2i) -> ItemPile:
-	assert(Rect2i(0,0,16,16).has_point(position))
+	assert(Rect2i(0, 0, 16, 16).has_point(position))
 	assert(items.has(position))
 	return items[position][0]
 
 
 ## Returns all type-specific piles at [param position].
 func get_item_piles(position: Vector2i) -> Array[ItemPile]:
-	assert(Rect2i(0,0,16,16).has_point(position))
+	assert(Rect2i(0, 0, 16, 16).has_point(position))
 	var result: Array[ItemPile] = []
 	result.assign(items.get(position, []))
 	return result
@@ -275,9 +278,10 @@ func get_item_piles_by_id(id: int) -> Array[ItemPile]:
 				result.append(pile)
 	return result
 
+
 ## Returns the pile at [param position] when it stores [param id], or null otherwise.
 func get_item_pile_matching(position: Vector2i, id: int) -> ItemPile:
-	assert(Rect2i(0,0,16,16).has_point(position))
+	assert(Rect2i(0, 0, 16, 16).has_point(position))
 	return _find_pile(get_item_piles(position), id)
 
 
@@ -292,10 +296,7 @@ func take_items(position: Vector2i, id: int, count: int) -> Array[ItemGroup]:
 
 
 func take_items_specific(
-	position: Vector2i,
-	id: int,
-	count: int,
-	data: Dictionary[String, Variant]
+	position: Vector2i, id: int, count: int, data: Dictionary[String, Variant]
 ) -> Array[ItemGroup]:
 	var return_items: Array[ItemGroup] = []
 	var pile := get_item_pile_matching(position, id)
@@ -305,29 +306,28 @@ func take_items_specific(
 	_remove_empty_pile(position, pile)
 	return return_items
 
+
 func get_all_items() -> Dictionary[Vector2i, Array]:
 	return items
+
 
 ## Returns groups at [param position], optionally filtered by their variant data.
 ## See [method ItemPile.find_item] for exclusive and empty-data behavior.
 func get_items_by_position(
-	position: Vector2i,
-	data: Dictionary[String, Variant] = {},
-	exclusive: bool = false
+	position: Vector2i, data: Dictionary[String, Variant] = {}, exclusive: bool = false
 ) -> Array[ItemGroup]:
-	assert(Rect2i(0,0,16,16).has_point(position))
+	assert(Rect2i(0, 0, 16, 16).has_point(position))
 	var result: Array[ItemGroup] = []
 	for pile: ItemPile in get_item_piles(position):
 		for variant_id: int in pile.find_item(data, exclusive):
 			result.append(pile.items[variant_id])
 	return result
 
+
 ## Returns groups with [param id], optionally filtered by their variant data.
 ## See [method ItemPile.find_item] for exclusive and empty-data behavior.
 func get_items_by_id(
-	id: int,
-	data: Dictionary[String, Variant] = {},
-	exclusive: bool = false
+	id: int, data: Dictionary[String, Variant] = {}, exclusive: bool = false
 ) -> Array[ItemGroup]:
 	var result: Array[ItemGroup] = []
 	for stored_piles: Array in items.values():
@@ -339,9 +339,11 @@ func get_items_by_id(
 				result.append(pile.items[variant_id])
 	return result
 
+
 #endregion
 
 #region private helpers
+
 
 func _find_pile(piles: Array[ItemPile], id: int) -> ItemPile:
 	for pile: ItemPile in piles:

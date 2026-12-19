@@ -1,8 +1,9 @@
 @icon("res://shared/editor_icons/pause-button.svg")
 extends Node
 
-@export var pause_menu : PanelContainer
-@export var save_confirmation_menu : PanelContainer
+@export var pause_menu: PanelContainer
+@export var save_confirmation_menu: PanelContainer
+
 
 func _on_main_menu_button_pressed() -> void:
 	pause_menu.hide()

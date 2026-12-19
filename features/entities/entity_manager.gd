@@ -3,8 +3,7 @@ class_name EntityManager
 
 #region enums
 
-enum types
-{
+enum types {
 	pawn,
 }
 
@@ -12,10 +11,12 @@ enum types
 
 #region lifecycle
 
+
 func _ready() -> void:
 	load_templates()
 	next_entity_id = GlobalSaver.load_current_entity_id()
 	#spawn_entity(types.pawn, true)
+
 
 func load_templates() -> void:
 	entity_templates.clear()
@@ -26,7 +27,7 @@ func load_templates() -> void:
 	for i in diracc.get_files():
 		if not (i.ends_with(".tres") or i.ends_with(".res")):
 			continue
-		var template : EntityTemplate = load("res://features/entities/data/templates/" + i)
+		var template: EntityTemplate = load("res://features/entities/data/templates/" + i)
 		if template == null:
 			push_warning("Failed to load Entity template: %s" % i)
 			continue
@@ -37,36 +38,46 @@ func load_templates() -> void:
 
 #region helper classes
 
+
 class Entity:
-	var id : int
-	var type : types
-	var node : BaseEntity
+	var id: int
+	var type: types
+	var node: BaseEntity
 
 	@warning_ignore("shadowed_variable")
-	func _init(id : int, type : types, node : BaseEntity) -> void:
+	func _init(id: int, type: types, node: BaseEntity) -> void:
 		self.id = id
 		self.type = type
 		self.node = node
+
 
 #endregion
 
 #region vars
 
-var entity_templates : Dictionary[types, EntityTemplate] = {}
-var entities_by_id : Dictionary[int, Entity] = {}
+var entity_templates: Dictionary[types, EntityTemplate] = {}
+var entities_by_id: Dictionary[int, Entity] = {}
 ## Stores an [Array] of [member EntityManager.Entity], keyed by their chunk coord, a [Vector2i]
-var entities_by_chunk : Dictionary[Vector2i, Array] = {}
+var entities_by_chunk: Dictionary[Vector2i, Array] = {}
 var next_entity_id: int = 1
 
-var entity_pool : Array
+var entity_pool: Array
 
 #endregion
 
 #region API
 
-func spawn_entity(entity_type: types, autogenerate: bool, spawn_coord: Vector4i = Vector4i.ZERO, forced_id: int = -1) -> BaseEntity:
+
+func spawn_entity(
+	entity_type: types,
+	autogenerate: bool,
+	spawn_coord: Vector4i = Vector4i.ZERO,
+	forced_id: int = -1
+) -> BaseEntity:
 	var template: EntityTemplate = entity_templates.get(entity_type)
-	assert(template != null, "EntityManager has no template for type %s" % types.find_key(entity_type))
+	assert(
+		template != null, "EntityManager has no template for type %s" % types.find_key(entity_type)
+	)
 	assert(template.scene != null, "EntityTemplate %s is missing a scene." % template.id)
 
 	var entity_node := template.scene.instantiate() as BaseEntity
@@ -93,7 +104,8 @@ func spawn_entity(entity_type: types, autogenerate: bool, spawn_coord: Vector4i 
 	entities_by_chunk[Vector2i(spawn_coord.x, spawn_coord.y)].append(spawned_entity)
 	return entity_node
 
-func delete_entity(entity_id : int) -> void:
+
+func delete_entity(entity_id: int) -> void:
 	if not entities_by_id.has(entity_id):
 		return
 
@@ -135,32 +147,46 @@ func _build_components(template: EntityTemplate) -> Dictionary:
 
 	return components
 
-func serialize_entity(entity_id : int) -> Dictionary:
-	return {entity_id : entities_by_id[entity_id].node.serialize()}
+
+func serialize_entity(entity_id: int) -> Dictionary:
+	return {entity_id: entities_by_id[entity_id].node.serialize()}
+
 
 func deserialize_entity(serialized_dict: Dictionary) -> void:
 	@warning_ignore("shadowed_variable", "unsafe_call_argument")
-	var Entity := spawn_entity(serialized_dict["entity_type"], false, str_to_var(serialized_dict["position"]), serialized_dict["entity_id"])
+	var Entity := spawn_entity(
+		serialized_dict["entity_type"],
+		false,
+		str_to_var(serialized_dict["position"]),
+		serialized_dict["entity_id"]
+	)
 	Entity.current_health = serialized_dict["current_health"]
 	@warning_ignore("unsafe_call_argument")
 	Entity.action_machine.deserialize(serialized_dict["current_action"])
 	@warning_ignore("unsafe_call_argument")
 	Entity.decision_maker.deserialize(serialized_dict["decision_maker"])
 
-func serialize_chunk(chunk_coords : Vector2i) -> Dictionary:
+
+func serialize_chunk(chunk_coords: Vector2i) -> Dictionary:
 	var result := {}
 	if entities_by_chunk.has(chunk_coords):
 		for entity_instance: Entity in entities_by_chunk[chunk_coords]:
 			result[entity_instance.id] = entity_instance.node.serialize()
 	return result
 
-func update_entity_chunk(old_chunk_coords: Vector2i, new_chunk_coords: Vector2i, entity_id: int) -> void:
+
+func update_entity_chunk(
+	old_chunk_coords: Vector2i, new_chunk_coords: Vector2i, entity_id: int
+) -> void:
 	if entities_by_chunk.has(old_chunk_coords):
-		var index: int = entities_by_chunk[old_chunk_coords].find_custom(func(element: Entity) -> bool: return element.id == entity_id)
+		var index: int = entities_by_chunk[old_chunk_coords].find_custom(
+			func(element: Entity) -> bool: return element.id == entity_id
+		)
 		if index != -1:
 			if not entities_by_chunk.has(new_chunk_coords):
 				entities_by_chunk[new_chunk_coords] = []
-			entities_by_chunk[new_chunk_coords].append(entities_by_chunk[old_chunk_coords].pop_at(index))
-
+			entities_by_chunk[new_chunk_coords].append(
+				entities_by_chunk[old_chunk_coords].pop_at(index)
+			)
 
 #endregion
