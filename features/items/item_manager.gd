@@ -24,20 +24,22 @@ class ItemGroup:
 	extends BaseItem
 	## The number of items currently stored in this group.
 	var count: int
+	var position: Vector2i
 
 	## Creates a group containing [param _count] identical items.
-	func _init(_id: int, _data: Dictionary[String, Variant], _count: int) -> void:
+	func _init(_id: int, _data: Dictionary[String, Variant], _count: int, _position: Vector2i) -> void:
 		assert(_count > 0, "Item group count must be greater than zero.")
 		self.id = _id
 		self.data = _data
 		self.count = _count
+		self.position = _position
 
 	## Removes [param _count] items and returns them as a new group.
 	func take_items(_count: int) -> ItemGroup:
 		assert(_count > 0, "The number of items to take must be greater than zero.")
 		assert(_count <= count, "Cannot take more items than the group contains.")
 		count -= _count
-		return ItemGroup.new(id, data, _count)
+		return ItemGroup.new(id, data, _count, position)
 
 	## Adds [param amount] identical items to this group.
 	func add_items(amount: int) -> void:
@@ -250,7 +252,7 @@ func add_item(
 	else:
 		assert(id == pile.id or forced, "Cannot add different ID items in 1 pile unless forced!")
 		item_pile_count_changed.emit(position, id)
-	pile.add_items(ItemGroup.new(id, data, count))
+	pile.add_items(ItemGroup.new(id, data, count, position))
 
 
 ## Returns the first pile at [param position]. Prefer [method get_item_piles] or
