@@ -3,7 +3,7 @@ class_name GlobalPathfinder
 extends Node2D
 ## This node is made for calculating paths for enemy/colonist AI.
 ## Need to add multithreading later if needed
-## Currently being refactored from portals to tiles
+## Uses local tile grids connected through a cross-chunk portal graph.
 
 const CHUNK_TILE_SIZE = 16
 const PORTALS_PER_EDGE = 10
@@ -44,7 +44,7 @@ var portals_by_coords: Dictionary[Vector2i, Array] = {}
 var portals_by_coords_lookup: Dictionary = {}
 ## Portal coord is the key, an array of coords is the value
 var portal_nodes: Dictionary[Vector4i, Array] = {}
-## Keys are chunk coords, values are whatever the [method calculate_portal_connections] func returns
+## Legacy navigation-save interface. Runtime graph edges live in portal_nodes.
 var portal_connections := {}
 var portal_connection_queue: Array = []
 var portal_connection_queue_head: int = 0
@@ -100,19 +100,17 @@ var epath: PackedVector4Array = []
 
 
 func _draw() -> void:
-	if rpath and not rpath.is_empty():
+	if not rpath.is_empty():
 		for i: int in rpath.size() - 1:
 			var port: Vector4i = rpath[i]
 			var port_2: Vector4i = rpath[i + 1]
-			if not (port is Vector4i and port_2 is Vector4i):
-				continue
 			draw_dashed_line(
 				GridUtils.chunk_coord_to_world_coord(port) + Vector2i(16, 16),
 				GridUtils.chunk_coord_to_world_coord(port_2) + Vector2i(16, 16),
 				Color.RED
 			)
 			draw_circle(GridUtils.chunk_coord_to_world_coord(port) + Vector2i(16, 16), 5, Color.RED)
-	if epath and not epath.is_empty():
+	if not epath.is_empty():
 		for i: int in epath.size() - 1:
 			draw_dashed_line(
 				GridUtils.chunk_coord_to_world_coord(epath[i]) + Vector2i(16, 16),
@@ -190,7 +188,7 @@ func _on_chunk_manager_chunk_generated(coords: Vector2i) -> void:
 #endregion
 
 
-#region portal initializing (outdated)
+#region portal construction
 func _connect_portals(from_id: Vector4i, to_id: Vector4i, weight: float) -> void:
 	if not portal_nodes.has(from_id):
 		portal_nodes[from_id] = []
@@ -205,7 +203,7 @@ func calculate_local_tile_coords(node: Vector4i) -> Vector2i:
 
 
 func calculate_global_tile_coords(node: Vector4i) -> Vector2i:
-	return Vector2i(node.x * CHUNK_TILE_SIZE + node.z, node.y * CHUNK_TILE_SIZE + node.w)
+	return GridUtils.chunk_coord_to_tile_coord(node)
 
 
 func _calculate_astar_path_cost(astar: AStarGrid2D, path: PackedVector2Array) -> float:
@@ -300,7 +298,6 @@ func handle_chunk_edge(coords: Vector2i, direction: Vector2i) -> void:
 	# Was the previous tile also a valid portal?
 	var was_prev_portal: bool = false
 	var portal_start: int
-	var portal_end: int
 
 	var self_constant: int = 0 if direction.x == -1 or direction.y == -1 else 15
 	var neighbor_constant: int = 15 - self_constant
@@ -336,43 +333,12 @@ func handle_chunk_edge(coords: Vector2i, direction: Vector2i) -> void:
 		elif was_prev_portal:
 			# That means there was a portal previously and now there is a wall blocking it
 			# Which means we register the previous coordinate as the end of the portal
-			portal_end = i - 1
-			var span: int = portal_end - portal_start + 1
-			var portal_count: int = mini(span, PORTALS_PER_EDGE)
-			# Multiplier for offset
-			for mult: int in portal_count:
-				var offset: int = (
-					0
-					if portal_count == 1
-					else roundi(float(mult) * float(span - 1) / float(portal_count - 1))
-				)
-				var coord: Vector4i = (
-					Vector4i(coords.x, coords.y, portal_start + offset, self_constant)
-					if direction.y != 0
-					else Vector4i(coords.x, coords.y, self_constant, portal_start + offset)
-				)
-				_register_portal(coord)
-				_add_portal_to_chunk(coords, coord)
+			_register_edge_span(coords, direction, portal_start, i - 1)
 			# As well as registering the fact that this tile was not a portal
 			was_prev_portal = false
 	# Finally, if we finished going over the tiles and the portal we started making never ended...
 	if was_prev_portal:
-		# We save it
-		var span: int = 16 - portal_start
-		var portal_count: int = mini(span, PORTALS_PER_EDGE)
-		for mult: int in portal_count:
-			var offset: int = (
-				0
-				if portal_count == 1
-				else roundi(float(mult) * float(span - 1) / float(portal_count - 1))
-			)
-			var coord: Vector4i = (
-				Vector4i(coords.x, coords.y, portal_start + offset, self_constant)
-				if direction.y != 0
-				else Vector4i(coords.x, coords.y, self_constant, portal_start + offset)
-			)
-			_register_portal(coord)
-			_add_portal_to_chunk(coords, coord)
+		_register_edge_span(coords, direction, portal_start, CHUNK_TILE_SIZE - 1)
 	# If the neighbor chunk hasn't initialized its portals yet, we exit
 	if not portals_by_coords.has(coords + direction):
 		return
@@ -383,6 +349,29 @@ func handle_chunk_edge(coords: Vector2i, direction: Vector2i) -> void:
 	):
 		# We mark the chunk dirty to later reevaluate the portals and the connections between
 		_queue_dirty_chunk(coords + direction)
+
+
+## Samples portals across an inclusive walkable span, including both ends.
+func _register_edge_span(
+	chunk_coords: Vector2i, direction: Vector2i, span_start: int, span_end: int
+) -> void:
+	var edge: int = 0 if direction.x == -1 or direction.y == -1 else CHUNK_TILE_SIZE - 1
+	var span: int = span_end - span_start + 1
+	var portal_count: int = mini(span, PORTALS_PER_EDGE)
+	for index: int in portal_count:
+		var offset: int = (
+			0
+			if portal_count == 1
+			else roundi(float(index) * float(span - 1) / float(portal_count - 1))
+		)
+		var coord := Vector4i(
+			chunk_coords.x,
+			chunk_coords.y,
+			span_start + offset if direction.y != 0 else edge,
+			edge if direction.y != 0 else span_start + offset
+		)
+		_register_portal(coord)
+		_add_portal_to_chunk(chunk_coords, coord)
 
 
 #endregion
@@ -404,31 +393,9 @@ func get_rough_path(start: Vector4i, end: Vector4i) -> Array[Vector4i]:
 	portal_nodes[start] = []
 	portal_nodes[end] = []
 
-# Set up neighbors of start portal
-	for port: Vector4i in portals_by_coords[Vector2i(start.x, start.y)]:
-		if port == start:
-			continue
-		var astar: AStarGrid2D = astargrids[Vector2i(start.x, start.y)]
-		var path_start := Vector2i(start.z, start.w)
-		var path_end := calculate_local_tile_coords(port)
-		var path: PackedVector2Array = astar.get_id_path(path_start, path_end)
-		if not path.is_empty():
-			var calculated_weight := _calculate_astar_path_cost(astar, path)
-			_connect_portals(start, port, calculated_weight)
-			_connect_portals(port, start, calculated_weight)
-
-# Set up neighbors of end portal
-	for port: Vector4i in portals_by_coords[Vector2i(end.x, end.y)]:
-		if port == end:
-			continue
-		var astar: AStarGrid2D = astargrids[Vector2i(end.x, end.y)]
-		var path_start := Vector2i(end.z, end.w)
-		var path_end := calculate_local_tile_coords(port)
-		var path: PackedVector2Array = astar.get_id_path(path_start, path_end)
-		if not path.is_empty():
-			var calculated_weight := _calculate_astar_path_cost(astar, path)
-			_connect_portals(end, port, calculated_weight)
-			_connect_portals(port, end, calculated_weight)
+	# Connect both virtual endpoints before searching the shared graph.
+	_connect_endpoint_to_portals(start)
+	_connect_endpoint_to_portals(end)
 
 	var computed_rpath: Array[Vector4i] = []
 	computed_rpath.assign(astarportal.get_path(start, end))
@@ -440,10 +407,26 @@ func get_rough_path(start: Vector4i, end: Vector4i) -> Array[Vector4i]:
 	return computed_rpath
 
 
-## Function for agents to retrieve a path with source [param from] and destination [param to][br]
-## The [param partial] parameter determines whether a partial path is returned.[br]
-## Handles cases where destination might be outside of Astar bounds.[br]
-## DOES NOT HANDLE OUT-OF-BOUNDS CASES CORRECTLY YET![/color]
+## Connects a temporary endpoint to reachable portals in its own chunk.
+func _connect_endpoint_to_portals(endpoint: Vector4i) -> void:
+	var chunk_coords := Vector2i(endpoint.x, endpoint.y)
+	var astar: AStarGrid2D = astargrids[chunk_coords]
+	for portal: Vector4i in portals_by_coords[chunk_coords]:
+		if portal == endpoint:
+			continue
+		var path := astar.get_id_path(
+			calculate_local_tile_coords(endpoint), calculate_local_tile_coords(portal)
+		)
+		if path.is_empty():
+			continue
+		var cost := _calculate_astar_path_cost(astar, path)
+		_connect_portals(endpoint, portal, cost)
+		_connect_portals(portal, endpoint, cost)
+
+
+## Requests waypoints in chunk-cell coordinates through a callback.
+## Requests may wait for navigation initialization. Out-of-bounds or unreachable
+## cross-chunk requests currently return without a failure callback.
 func request_path(from: Vector4i, to: Vector4i, callback: Callable) -> void:
 	if not callback.is_valid():
 		return
@@ -452,35 +435,10 @@ func request_path(from: Vector4i, to: Vector4i, callback: Callable) -> void:
 	var from_chunk := Vector2i(from.x, from.y)
 	var to_chunk := Vector2i(to.x, to.y)
 
-	# Checking if the start and end are inside the render distance
-	@warning_ignore_start("integer_division")
-	if (
-		not (
-			Rect2i(
-				(
-					chunk_manager.current_chunk
-					- Vector2i(chunk_manager.render_distance, chunk_manager.render_distance) / 2
-				),
-				Vector2i(chunk_manager.render_distance, chunk_manager.render_distance)
-			)
-			. has_point(Vector2i(from.x, from.y))
-		)
-		or not (
-			Rect2i(
-				(
-					chunk_manager.current_chunk
-					- Vector2i(chunk_manager.render_distance, chunk_manager.render_distance) / 2
-				),
-				Vector2i(chunk_manager.render_distance, chunk_manager.render_distance)
-			)
-			. abs()
-			. has_point(Vector2i(to.x, to.y))
-		)
-	):
-		# If they aren't inside the render distance (which means they aren't simulated
-		# Do nothing for now
+	# Only the camera's simulated rectangle can be routed through for now.
+	var render_quad := chunk_manager.get_render_quad()
+	if not render_quad.has_point(from_chunk) or not render_quad.has_point(to_chunk):
 		return
-		@warning_ignore_restore("integer_division")
 
 	# Adjacent tiles that straddle a chunk edge do not need the portal graph. The
 	# rough path for them is simply [from, to], and the stitching loop below skips
@@ -577,7 +535,7 @@ func _queue_path_request(from: Vector4i, to: Vector4i, callback: Callable) -> vo
 #endregion
 
 
-#region portal stuff (outdated)
+#region portal removal and lookup
 func erase_portal(coord: Vector4i) -> void:
 	# We only delete a portal if it exists in the first place
 	if portal_nodes.has(coord):
