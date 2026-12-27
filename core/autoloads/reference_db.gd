@@ -26,7 +26,8 @@ enum handlers_enum {
 	job_manager,
 	ui_manager,
 	chunk_manager,
-	entity_manager
+	entity_manager,
+	item_registry
 }
 
 ## Relative paths to major [code]GameRoot[/code] nodes.
@@ -46,7 +47,8 @@ var _handlers: Dictionary[handlers_enum, String] = {
 	handlers_enum.job_manager: "/job_manager",
 	handlers_enum.ui_manager: "/ui_manager",
 	handlers_enum.chunk_manager: "/chunks/ChunkManager",
-	handlers_enum.entity_manager: "/EntityManager"
+	handlers_enum.entity_manager: "/EntityManager",
+	handlers_enum.item_registry: "/ItemRegistry"
 }
 ## Runtime map of loaded chunk nodes keyed by chunk coordinate.
 var chunks: Dictionary[Vector2i, Node] = {}
