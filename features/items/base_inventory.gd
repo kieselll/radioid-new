@@ -62,7 +62,7 @@ class ItemPileAlias:
 			var group_id := int(group_data["group_id"])
 			@warning_ignore("unsafe_call_argument")
 			var group := ItemManager.ItemGroup.new(
-				int(group_data["id"]), group_data.get("data", {}), int(group_data["count"])
+				int(group_data["id"]), group_data.get("data", {}), int(group_data["count"]), pile_position
 			)
 			this_pile.items[group_id] = group
 			this_pile.total_count += group.count
