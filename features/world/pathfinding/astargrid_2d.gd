@@ -202,10 +202,6 @@ func calculate_local_tile_coords(node: Vector4i) -> Vector2i:
 	return Vector2i(node.z, node.w)
 
 
-func calculate_global_tile_coords(node: Vector4i) -> Vector2i:
-	return GridUtils.chunk_coord_to_tile_coord(node)
-
-
 func _calculate_astar_path_cost(astar: AStarGrid2D, path: PackedVector2Array) -> float:
 	if path.size() <= 1:
 		return 0.0
@@ -217,8 +213,8 @@ func _calculate_astar_path_cost(astar: AStarGrid2D, path: PackedVector2Array) ->
 
 
 func _calculate_cross_chunk_cost(from_node: Vector4i, to_node: Vector4i) -> float:
-	return calculate_global_tile_coords(from_node).distance_to(
-		calculate_global_tile_coords(to_node)
+	return GridUtils.chunk_coord_to_tile_coord(from_node).distance_to(
+		GridUtils.chunk_coord_to_tile_coord(to_node)
 	)
 
 
@@ -226,7 +222,7 @@ func _calculate_cross_chunk_cost(from_node: Vector4i, to_node: Vector4i) -> floa
 ## require both tiles beside the crossed corner to be walkable.
 func _can_traverse_cross_chunk_step(from_node: Vector4i, to_node: Vector4i, side: Vector2i) -> bool:
 	var global_delta := (
-		calculate_global_tile_coords(to_node) - calculate_global_tile_coords(from_node)
+		GridUtils.chunk_coord_to_tile_coord(to_node) - GridUtils.chunk_coord_to_tile_coord(from_node)
 	)
 	if absi(global_delta.x) > 1 or absi(global_delta.y) > 1:
 		return false
@@ -426,7 +422,7 @@ func _connect_endpoint_to_portals(endpoint: Vector4i) -> void:
 
 ## Requests waypoints in chunk-cell coordinates through a callback.
 ## Requests may wait for navigation initialization. Out-of-bounds or unreachable
-## cross-chunk requests currently return without a failure callback.
+## cross-chunk requests currently return an empty path.
 func request_path(from: Vector4i, to: Vector4i, callback: Callable) -> void:
 	if not callback.is_valid():
 		return
@@ -438,6 +434,7 @@ func request_path(from: Vector4i, to: Vector4i, callback: Callable) -> void:
 	# Only the camera's simulated rectangle can be routed through for now.
 	var render_quad := chunk_manager.get_render_quad()
 	if not render_quad.has_point(from_chunk) or not render_quad.has_point(to_chunk):
+		callback.call([] as PackedVector4Array)
 		return
 
 	# Adjacent tiles that straddle a chunk edge do not need the portal graph. The
@@ -447,7 +444,7 @@ func request_path(from: Vector4i, to: Vector4i, callback: Callable) -> void:
 		_queue_path_request(from, to, callback)
 		return
 
-	var tile_delta := calculate_global_tile_coords(to) - calculate_global_tile_coords(from)
+	var tile_delta := GridUtils.chunk_coord_to_tile_coord(to) - GridUtils.chunk_coord_to_tile_coord(from)
 	if (
 		from_chunk != to_chunk
 		and maxi(absi(tile_delta.x), absi(tile_delta.y)) == 1
@@ -485,6 +482,8 @@ func request_path(from: Vector4i, to: Vector4i, callback: Callable) -> void:
 		if not rough_path:
 			if not pending_portal_connection_chunks.is_empty():
 				_queue_path_request(from, to, callback)
+			else:
+				callback.call([] as PackedVector4Array)
 			return
 		# If there isn't one, then idk, THAT SHOULDN'T FUCKING HAPPEN
 		# Iterating through the rough path
@@ -508,7 +507,8 @@ func request_path(from: Vector4i, to: Vector4i, callback: Callable) -> void:
 				Vector2i(previous_pos.z, previous_pos.w), Vector2i(next_portal.z, next_portal.w)
 			)
 			if raw_path.is_empty():
-				continue
+				callback.call([] as PackedVector4Array)
+				return
 
 			for element: Vector2i in raw_path:
 				path.append(Vector4i(portal_chunk.x, portal_chunk.y, element.x, element.y))
