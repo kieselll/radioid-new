@@ -1,43 +1,44 @@
 extends RefCounted
 class_name BinaryHeap
+## A simple binary heap for quick selection of smallest/biggest/custom value
 
 var heap: Array = []
 
-
+## Adds an element to the heap, no bubbling down
 func append(element: Variant) -> void:
 	heap.append(element)
 
-
+## Gets the first element of the heap. For example, if it's an int heap it gets the smallest number
 func get_front() -> Variant:
 	return heap[0]
 
-
+## Same as [method get_front], but also deletes said item
 func pop_front() -> Variant:
 	return heap.pop_front()
 
-
+## Gets the last element of the heap
 func get_back() -> Variant:
 	return heap[-1]
 
-
+## Same as [method get_back], but also deletes said item
 func pop_back() -> Variant:
 	return heap.pop_back()
 
-
+## Moves the last element of the heap to index 0 and vice versa
 func move_last_to_front() -> void:
 	if heap.is_empty():
 		return
 	heap[0] = heap[-1]
 
-
+## Returns true if the heap has 0 elements
 func is_empty() -> bool:
 	return heap.is_empty()
 
-
+## Returns the number of elements in the heap
 func size() -> int:
 	return heap.size()
 
-
+## Erases all elements of the heap, making it empty
 func clear() -> void:
 	heap.clear()
 
@@ -45,6 +46,7 @@ func clear() -> void:
 ## Sorts the heap using a custom Callable.[br][br]
 ## func is called as many times as necessary, receiving two heap elements as arguments.
 ## The function should return true if the first element should be bubbled up, otherwise it should return false.
+## This is typically called after appending an element (see [method append])
 func bubble_up_heap_custom(function: Callable) -> void:
 	if is_empty():
 		return
@@ -63,7 +65,8 @@ func bubble_up_heap_custom(function: Callable) -> void:
 
 ## Sorts the heap using a custom Callable.[br][br]
 ## func is called as many times as necessary, receiving two heap elements as arguments.
-## The function should return true if the first element should be bubbled down, otherwise it should return false.
+## The function should return true if the first element should be bubbled up, otherwise it should return false.
+## This is typically called after removing the first element (see [method pop_front])
 func bubble_down_heap_custom(function: Callable) -> void:
 	if is_empty():
 		return
@@ -82,10 +85,12 @@ func bubble_down_heap_custom(function: Callable) -> void:
 		heap[current_index] = temp_child
 		current_index = best_child_index
 
-
+## Sorts the heap in ascending order, so that the smallest element ends up at index 0[br]
+## This is typically called after appending an element (see [method append])
 func bubble_up_heap() -> void:
 	bubble_up_heap_custom(func(a: int, b: int) -> bool: return a < b)
 
-
+## Sorts the heap in ascending order, so that the smallest element ends up at index 0[br]
+## This is typically called after removing the first element (see [method pop_front])
 func bubble_down_heap() -> void:
 	bubble_down_heap_custom(func(a: int, b: int) -> bool: return a > b)
