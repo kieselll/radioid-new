@@ -104,3 +104,15 @@ func normalize(coord: Vector4i) -> Vector4i:
 	if coord.z >= CHUNK_SIZE: result += Vector4i(1, 0, -CHUNK_SIZE, 0)
 	if coord.w >= CHUNK_SIZE: result += Vector4i(0, 1, 0, -CHUNK_SIZE)
 	return result
+
+func distance_tiles(from: Vector4i, to: Vector4i) -> float:
+	return chunk_coord_to_tile_coord(from).distance_to(chunk_coord_to_tile_coord(to))
+
+func distance_tiles_squared(from: Vector4i, to: Vector4i) -> float:
+	return chunk_coord_to_tile_coord(from).distance_squared_to(chunk_coord_to_tile_coord(to))
+
+func distance_world(from: Vector4i, to: Vector4i) -> float:
+	return chunk_coord_to_world_coord(from).distance_to(chunk_coord_to_world_coord(to))
+
+func distance_world_squared(from: Vector4i, to: Vector4i) -> float:
+	return chunk_coord_to_world_coord(from).distance_squared_to(chunk_coord_to_world_coord(to))
