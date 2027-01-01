@@ -56,10 +56,10 @@ func get_path(start: Vector4i, end: Vector4i) -> Array[Vector4i]:
 	var start_portal: Vector4i = pathfinder.get_portal(start)
 	var end_portal: Vector4i = pathfinder.get_portal(end)
 
-	path_goal = pathfinder.calculate_global_tile_coords(end_portal)
+	path_goal = GridUtils.chunk_coord_to_tile_coord(end_portal)
 
 	var start_node := Portal.new(
-		start, pathfinder.calculate_global_tile_coords(start_portal), 0.0, path_goal
+		start, GridUtils.chunk_coord_to_tile_coord(start_portal), 0.0, path_goal
 	)
 
 	_push_open(start_node)
