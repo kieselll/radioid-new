@@ -232,13 +232,6 @@ func _input(event: InputEvent) -> void:
 
 	if event_key is InputEventKey and event_key.pressed and not event_key.echo:
 		match event_key.physical_keycode:
-			KEY_Q:
-				print(current_health)
-				print(GridUtils.world_coord_to_chunk_coord(position))
-			KEY_U:
-				current_health = 5
-			KEY_K:
-				current_health = 0
 			KEY_KP_ADD:
 				if ability_manager:
 					ability_manager.add_xp(AbilityManager.ability_names.BUILD, 1000)
@@ -249,5 +242,13 @@ func _input(event: InputEvent) -> void:
 						0, ability_manager._ability_xp[AbilityManager.ability_names.BUILD] - 1000
 					)
 					print(ability_manager.get_ability_level(AbilityManager.ability_names.BUILD))
+			KEY_H:
+				action_machine.start_action(
+					ActionMachine.action_types.haul,
+					{
+						"item": ItemManager.ItemGroup.new(0, {}, 10, Vector2i.ZERO),
+						"exclusive": false,
+					}
+				)
 
 #endregion
