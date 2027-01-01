@@ -38,5 +38,5 @@ behavior_data = SubResource("3")
 uses_building_component = true
 uses_ability_manager = true
 inventory = SubResource("Resource_0t8uf")
-actions = Array[int]([0, 1])
+actions = Array[int]([0, 1, 2])
 states = Array[int]([1, 2])
