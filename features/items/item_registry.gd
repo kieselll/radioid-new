@@ -6,6 +6,8 @@ var item_managers: Dictionary[Vector2i, ItemManager]
 var render_distance: int
 var chunk_manager: ChunkManager
 
+## Simple class for storing items queued for pickup. Only stores the position, id and count.
+## Does not differentiate by data unless filters are applied in [method get_items_area]
 class PickupCandidate:
 	var position: Vector4i
 	var item_id: int

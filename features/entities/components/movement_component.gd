@@ -1,5 +1,6 @@
 extends BaseComponent
 class_name MovementComponent
+## Component of [BaseEntity], manages movement, path following and position
 
 #region private vars
 
@@ -140,7 +141,7 @@ func stop_moving() -> void:
 	ticking = false
 	_parent.velocity = Vector2.ZERO
 
-
+## Returns the local ([Vector4i]) position of its [BaseEntity] owner
 func get_local_position() -> Vector4i:
 	return GridUtils.world_coord_to_chunk_coord(_parent.position)
 
