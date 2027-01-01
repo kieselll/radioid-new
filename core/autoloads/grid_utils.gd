@@ -89,13 +89,18 @@ func tile_coord_to_chunk_coord(coord: Vector2i) -> Vector4i:
 		posmod(coord.y, CHUNK_SIZE)
 	)
 
-
 func world_coord_to_chunk_coord(coord: Vector2i) -> Vector4i:
 	var tile_coord := Vector2i(
 		floori(float(coord.x) / TILE_SIZE),
 		floori(float(coord.y) / TILE_SIZE)
 	)
 	return tile_coord_to_chunk_coord(tile_coord)
+
+func world_coord_to_tile_coord(coord: Vector2) -> Vector2i:
+	return Vector2i(
+		floori(float(coord.x) / TILE_SIZE),
+		floori(float(coord.y) / TILE_SIZE)
+	)
 
 func normalize(coord: Vector4i) -> Vector4i:
 	var result: Vector4i = coord
