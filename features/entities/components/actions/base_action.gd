@@ -31,7 +31,7 @@ signal done
 @abstract func setup(action_machine: ActionMachine) -> void
 
 ## Starts executing the action with the provided [param args].
-@abstract func start(args: Dictionary[StringName, Variant] = {}) -> void
+@abstract func start(args: Dictionary = {}) -> void
 
 
 ## Restarts the action at a serialized step.

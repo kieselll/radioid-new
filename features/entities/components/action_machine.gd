@@ -38,7 +38,6 @@ signal action_done
 func tick(delta: float) -> void:
 	pass
 
-
 #endregion
 
 #region init
