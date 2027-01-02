@@ -15,7 +15,6 @@ enum types {
 func _ready() -> void:
 	load_templates()
 	next_entity_id = GlobalSaver.load_current_entity_id()
-	#spawn_entity(types.pawn, true)
 
 
 func load_templates() -> void:
@@ -188,5 +187,26 @@ func update_entity_chunk(
 			entities_by_chunk[new_chunk_coords].append(
 				entities_by_chunk[old_chunk_coords].pop_at(index)
 			)
+
+#endregion
+
+#region DEBUG CRITICAL
+
+func _input(event: InputEvent) -> void:
+	if not OS.is_debug_build():
+		return
+
+#region Type-safe tomfoolery
+	var event_key: InputEventKey
+	if event is InputEventKey:
+		event_key = event as InputEventKey
+	else:
+		return
+#endregion
+
+	if event_key is InputEventKey and event_key.pressed and not event_key.echo:
+		match event_key.physical_keycode:
+			KEY_N:
+				spawn_entity(types.pawn, true)
 
 #endregion
