@@ -6,7 +6,8 @@ class_name DecisionMaker
 ##
 ## The decision maker maintains an ordered queue of [code]QueuedAction[/code] entries,
 ## recalculates their effective priority, and starts the highest-priority action
-## whenever the current one finishes.
+## whenever the current one finishes.[br][br]
+## [b]TODO: Fix distance estimation cuz the guy sometimes picks the farthest job. Dumbass.[/b]
 
 #region constants
 
