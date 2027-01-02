@@ -108,7 +108,7 @@ func _discover_nodes(parent: Portal) -> void:
 			var portal: Vector4i = pathfinder.get_portal(neighbor_id)
 			var node := Portal.new(
 				neighbor_id,
-				pathfinder.calculate_global_tile_coords(portal),
+				GridUtils.chunk_coord_to_tile_coord(portal),
 				new_g,
 				path_goal,
 				parent.id
